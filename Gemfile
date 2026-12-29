@@ -35,8 +35,9 @@ group :test do
   gem 'cucumber-rails', '1.2.1', require: false
   gem 'database_cleaner', '1.5.0'
   gem 'factory_girl_rails', '1.4.0'
+  gem 'ffi', '1.16.3' # Compatible with Ruby 2.7 and its RubyGems version
   gem 'guard-spork', '~> 2.1'
-  gem 'libnotify', '~> 0.5.9'
+  gem 'libnotify', '~> 0.9.4'
   gem 'rb-inotify', '~> 0.9.0'
   gem 'selenium-webdriver'
   gem 'spork', '~> 0.9'
