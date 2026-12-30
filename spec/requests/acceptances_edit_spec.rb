@@ -190,7 +190,7 @@ describe "Acceptances" do
         click_link "edit_container"
         fill_in "Container", with: "Blinking Red"
         click_button "Update"
-        expect(page).not_to have_button "Update"
+        expect(page).to have_no_button "Update"
         expect(page).to have_text "Blinking Red"
       end
 
