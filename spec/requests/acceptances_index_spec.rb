@@ -110,12 +110,12 @@ describe "Acceptances index page" do
       it 'should show acceptance dialog when scanning label', js: true do
         list.items.create!(item_attributes)
         fill_in 'List', with: barcode_encoding_for(list, list.items.first)
-        # The label is scanned and directly send by having a "\n" appended
-        # Capybara doesn't respect "\n" and therefore in the test the button
-        # has to be pressed
-        click_button 'Search'
-        expect(page).to have_current_path(edit_acceptance_path(locale: :en,
-                                                               id: list.id))
+        # The label is scanned and directly sent by having a "\n" appended.
+        # Chrome sends "\n" as Enter and submits the form, Firefox doesn't.
+        # In that case the button has to be pressed.
+        path = edit_acceptance_path(locale: :en, id: list.id)
+        click_button 'Search' unless page.has_current_path?(path, wait: 1)
+        expect(page).to have_current_path(path)
       end
 
       it "should show acceptance dialog when searching for an accepted list" do
