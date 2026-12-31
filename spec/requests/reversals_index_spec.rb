@@ -81,8 +81,18 @@ describe "Reversals index page" do
     end
 
     it "should print a reversal" do
+      # Don't send the PDF to a real printer (lpr may not be installed)
+      expect_any_instance_of(ReversalsController).to receive(:system)
+        .with('lpr', kind_of(String)).and_return(true)
       click_link "print_reversal_#{reversal2.id}"
       expect(page).to have_text "Printed redemption #{reversal2.id}"
+    end
+
+    it "should report when a reversal could not be printed" do
+      expect_any_instance_of(ReversalsController).to receive(:system)
+        .with('lpr', kind_of(String)).and_return(false)
+      click_link "print_reversal_#{reversal2.id}"
+      expect(page).to have_text "Could not print redemption #{reversal2.id}"
     end
 
     it "should not delete a reversal with items", :js => true do
