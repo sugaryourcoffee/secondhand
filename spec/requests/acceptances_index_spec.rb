@@ -107,7 +107,7 @@ describe "Acceptances index page" do
         expect(page.current_path).to eq edit_acceptance_path(locale: :en, id: list)
       end
 
-      it 'should show acceptance dialog when scanning label', js: true do
+      it 'should show acceptance dialog when scanning label and pressing Enter', js: true do
         list.items.create!(item_attributes)
         # The scanner types the code followed by Enter, which submits the
         # form. Browsers differ in whether a typed "\n" counts as Enter, so
@@ -115,6 +115,17 @@ describe "Acceptances index page" do
         field = find_field('List')
         field.set(barcode_encoding_for(list, list.items.first))
         field.send_keys(:enter)
+        expect(page).to have_current_path(
+          edit_acceptance_path(locale: :en, id: list.id))
+      end
+
+      it 'should show acceptance dialog when scanning label and clicking search', js: true do
+        list.items.create!(item_attributes)
+        # A scanner configured without a trailing Enter leaves the code in the
+        # field; the Search button's click handler has to extract the list
+        # number before the form is submitted.
+        fill_in 'List', with: barcode_encoding_for(list, list.items.first)
+        click_button 'Search'
         expect(page).to have_current_path(
           edit_acceptance_path(locale: :en, id: list.id))
       end
