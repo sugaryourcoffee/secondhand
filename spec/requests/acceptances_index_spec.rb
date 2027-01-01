@@ -109,13 +109,14 @@ describe "Acceptances index page" do
 
       it 'should show acceptance dialog when scanning label', js: true do
         list.items.create!(item_attributes)
-        fill_in 'List', with: barcode_encoding_for(list, list.items.first)
-        # The label is scanned and directly sent by having a "\n" appended.
-        # Chrome sends "\n" as Enter and submits the form, Firefox doesn't.
-        # In that case the button has to be pressed.
-        path = edit_acceptance_path(locale: :en, id: list.id)
-        click_button 'Search' unless page.has_current_path?(path, wait: 1)
-        expect(page).to have_current_path(path)
+        # The scanner types the code followed by Enter, which submits the
+        # form. Browsers differ in whether a typed "\n" counts as Enter, so
+        # the code is typed without it and Enter is pressed explicitly.
+        field = find_field('List')
+        field.set(barcode_encoding_for(list, list.items.first))
+        field.send_keys(:enter)
+        expect(page).to have_current_path(
+          edit_acceptance_path(locale: :en, id: list.id))
       end
 
       it "should show acceptance dialog when searching for an accepted list" do
