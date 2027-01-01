@@ -6,6 +6,90 @@ customers can buy these items and at checkout the items are marked as sold.
 After the event the receipts are printed with the amount each seller will be
 payed for the sold items.
 
+== Development with Docker
+
+The repository contains a container setup for local development and CI. It is
+not meant for production; it uses the application's legacy Ruby and Rails
+versions.
+
+docker/Dockerfile:: One Dockerfile with three targets: +base+ (OS, build
+                    tools, Chromium, Ruby), +dev+ (adds a non-root user) and
+                    +ci+ (adds gems and source code).
+compose.yaml:: Local development: service +app+, built from target +dev+.
+.devcontainer/devcontainer.json:: VS Code Dev Container, based on compose.yaml.
+.github/workflows/ci.yml:: GitHub Actions: builds target +ci+ and runs the specs.
+
+Ruby is compiled into the image with ruby-build, in the version given in
++.ruby-version+. rbenv is not needed, since each image contains exactly one
+Ruby. Podman works as well; use +podman compose+ instead of +docker compose+.
+
+=== First start
+
+Install Docker with the Compose plugin, then from the repository directory run:
+
+  docker compose build
+  docker compose up
+
+The first build compiles Ruby and takes several minutes. Then open
+http://localhost:3000 (the port is only reachable from your own machine).
+
+On every start the container creates config/database.yml from the example if
+it is missing, installs missing gems, and loads the database schema if
+db/development.sqlite3 does not exist yet; existing data is never replaced.
+Apply later migrations with
++docker compose run --rm app bundle exec rake db:migrate+.
+
+=== Files, gems and permissions
+
+The working directory is mounted into the container, so code changes and the
+SQLite databases in db/ persist on the host. Gems are installed into the named
+volume +bundle+; +docker compose down -v+ removes it, so the next
++bundle install+ starts from scratch.
+
+The container runs as the non-root user +dev+ without +sudo+. Open a shell with
++docker compose run --rm app bash+, or as root with
++docker compose run --rm -u root app bash+.
+
+On Linux, if your user ID or group ID is not 1000, build with matching IDs so
+the container can write to the mounted working directory, and use the same
+values for later rebuilds:
+
+  USER_UID=$(id -u) USER_GID=$(id -g) docker compose build
+
+=== Tests
+
+  docker compose run --rm -e RAILS_ENV=test app bundle exec rake db:schema:load
+  docker compose run --rm -e RAILS_ENV=test app bundle exec rspec
+
+The image includes Chromium and chromedriver, so the JavaScript specs run in
+headless Chrome without a display. The other drivers selectable with
++JS_DRIVER+ (see spec/support/js_driver.rb) need a browser that is not part of
+the image.
+
+=== VS Code Dev Container
+
+Open the repository in VS Code and choose "Reopen in Container". The Dev
+Container uses the +app+ service from compose.yaml, so it shares the image and
+the gem volume with +docker compose+. When the container is created it
+installs the gems, creates config/database.yml if missing, loads the schema
+only if db/development.sqlite3 does not exist yet, and prepares the test
+database. The Rails server is not started automatically; run
++bundle exec rails server -b 0.0.0.0+ in the terminal.
+
+=== Continuous integration
+
+GitHub Actions runs the specs on every push to master, on pull requests and on
+manual start. It builds the +ci+ target, which contains gems and source code,
+and runs the specs inside it with +RAILS_ENV=test+. A newer push to the same
+branch cancels a run still in progress, and a job is stopped after 30 minutes.
+
+=== Updating
+
+* After changing +.ruby-version+: rebuild with +docker compose build+.
+* After changing the Gemfile or Gemfile.lock: run
+  +docker compose run --rm app bundle install+ (in the Dev Container just
+  +bundle install+). CI installs the gems when it builds its image.
+
 == Workflow
 
 The usual workflow is listed below

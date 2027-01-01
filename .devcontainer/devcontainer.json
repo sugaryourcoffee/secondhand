@@ -1,0 +1,23 @@
+{
+  "name": "secondhand",
+  // Reuse the compose service, so the image, build args, port and gem
+  // volume are defined in one place (compose.yaml).
+  "dockerComposeFile": "../compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/app",
+  "remoteUser": "dev",
+  // Keep the container idle instead of running the compose command
+  // (rails server); start the server from the terminal when needed.
+  "overrideCommand": true,
+  // Load the schema only for a new database: db/ is bind-mounted, so
+  // loading it on every rebuild would wipe the development data.
+  "postCreateCommand": "([ -f config/database.yml ] || cp config/database.yml.example config/database.yml) && bundle install && ([ -f db/development.sqlite3 ] || bundle exec rake db:schema:load) && bundle exec rake db:test:prepare",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Shopify.ruby-lsp",
+        "eamodio.gitlens"
+      ]
+    }
+  }
+}

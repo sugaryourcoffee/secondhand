@@ -1,0 +1,27 @@
+# Local development only, not for production.
+# Source bind-mounted, gems in a named volume.
+#   docker compose up        # Rails on http://localhost:3000
+# Running the specs: see "Development with Docker" in README.rdoc.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    volumes:
+      - .:/app
+      - bundle:/usr/local/bundle
+    ports:
+      - "127.0.0.1:3000:3000"
+    command: >
+      sh -c "cp -n config/database.yml.example config/database.yml;
+             bundle check || bundle install;
+             [ -f db/development.sqlite3 ] || bundle exec rake db:schema:load;
+             rm -f tmp/pids/server.pid;
+             exec bundle exec rails server -b 0.0.0.0"
+
+volumes:
+  bundle:
