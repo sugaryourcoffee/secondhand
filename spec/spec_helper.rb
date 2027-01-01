@@ -68,8 +68,13 @@ Spork.prefork do
     end
 
     config.after(:each) do
-      Capybara.reset_session!
-      DatabaseCleaner.clean
+      begin
+        Capybara.reset_session!
+      ensure
+        # Always clean the database, even if resetting the browser session
+        # fails, so leftover records don't break subsequent specs
+        DatabaseCleaner.clean
+      end
     end
     # 'end of DatabaseCleaner'
 

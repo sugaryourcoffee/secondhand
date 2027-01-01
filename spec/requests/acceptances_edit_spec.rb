@@ -190,7 +190,7 @@ describe "Acceptances" do
         click_link "edit_container"
         fill_in "Container", with: "Blinking Red"
         click_button "Update"
-        expect(page).not_to have_button "Update"
+        expect(page).to have_no_button "Update"
         expect(page).to have_text "Blinking Red"
       end
 
@@ -201,10 +201,9 @@ describe "Acceptances" do
         modal = page.driver.browser.switch_to.alert
         modal.accept
         
-        expect(page).to have_text(" ", wait: 5) # due to time issues
-        expect(page).not_to have_text(item.description)
-        expect(page).not_to have_text item.size
-        expect(page).not_to have_link "Delete"
+        expect(page).to have_no_text(item.description)
+        expect(page).to have_no_text item.size
+        expect(page).to have_no_link "Delete"
         
         expect(list.items.size).to eq 0
       end

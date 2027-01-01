@@ -123,7 +123,7 @@ GEM
       railties (>= 3.0.0)
     faker (1.5.0)
       i18n (~> 0.5)
-    ffi (1.0.11)
+    ffi (1.16.3)
     formatador (1.1.0)
     globalid (0.4.2)
       activesupport (>= 4.2.0)
@@ -160,8 +160,8 @@ GEM
       railties (>= 3.1.0)
       turbolinks
     language_server-protocol (3.17.0.3)
-    libnotify (0.5.9)
-      ffi (~> 1.0.0)
+    libnotify (0.9.4)
+      ffi (>= 1.0.11)
     listen (3.9.0)
       rb-fsevent (~> 0.10, >= 0.10.3)
       rb-inotify (~> 0.9, >= 0.9.10)
@@ -355,12 +355,13 @@ DEPENDENCIES
   database_cleaner (= 1.5.0)
   factory_girl_rails (= 1.4.0)
   faker (~> 1.5.0)
+  ffi (= 1.16.3)
   gritter (~> 1.2.0)
   guard-rspec (~> 4.6)
   guard-spork (~> 2.1)
   jquery-rails
   jquery-turbolinks
-  libnotify (~> 0.5.9)
+  libnotify (~> 0.9.4)
   mail (~> 2.8, >= 2.8.1)
   mysql2 (~> 0.5.3)
   neovim

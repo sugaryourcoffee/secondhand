@@ -1,0 +1,33 @@
+development:
+  adapter: sqlite3
+  database: db/development.sqlite3
+  pool: 5
+  timeout: 5000
+
+test:
+  adapter: sqlite3
+  database: db/test.sqlite3
+  pool: 5
+  timeout: 5000
+
+staging:                          # staging is the environment we want to use with following settings
+  adapter: mysql2                 # the mysql2 gem that is bridging between Secondhand and the MySQL database
+  encoding: utf8                  
+  reconnect: false
+  database: secondhand_staging    # the database we have created in MySQL
+  pool: 5
+  timeout: 5000
+  username: pierre                # the user that we have granted all rights to access the database
+  password: password              # the password we have given the user
+  host: localhost
+
+beta:
+  adapter: mysql2
+  encoding: utf8
+  reconnect: false
+  database: secondhand_staging
+  pool: 5
+  timeout: 5000
+  username: user
+  password: password
+  host: localhost
